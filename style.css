@@ -42,7 +42,8 @@ ul { list-style: none; }
 ul:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
 li { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 90px; }
 li + li { border-top: 1px solid var(--line); }
-.row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 14px 16px; color: inherit; font: inherit; text-decoration: none; direction: ltr; text-align: left; }
+.line { display: flex; align-items: stretch; direction: ltr; }
+.row { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; background: none; border: 0; padding: 14px 16px; color: inherit; font: inherit; text-decoration: none; direction: ltr; text-align: left; }
 a.row:active, button.row:active { background: var(--soft); }
 .body { flex: 1; min-width: 0; }
 .num { display: inline-block; background: var(--soft); color: var(--accent); border-radius: 6px; padding: 1px 8px; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .3px; }
@@ -50,6 +51,10 @@ a.row:active, button.row:active { background: var(--soft); }
 .meta { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
 mark { background: var(--mark); color: inherit; border-radius: 2px; }
 .chev { flex: none; width: 8px; height: 8px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); opacity: .6; }
+.share { position: relative; flex: none; display: grid; place-items: center; width: 52px; background: none; border: 0; border-left: 1px solid var(--line); color: var(--accent); direction: rtl; }
+.share:active { background: var(--soft); }
+.share svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.share[data-msg]::after { content: attr(data-msg); position: absolute; right: 6px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 12px; color: #fff; background: var(--brand); border-radius: 8px; padding: 5px 10px; }
 .nofile .title { color: var(--muted); }
 .badge { font-size: 11px; color: var(--muted); margin-left: 8px; }
 .more { display: block; font: inherit; font-size: 12.5px; color: var(--accent); background: none; border: 0; padding: 0 16px 12px; margin-top: -4px; direction: rtl; margin-right: auto; }
@@ -62,5 +67,6 @@ footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; dire
 dialog { margin: auto; width: min(92vw, 420px); border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: var(--card); color: var(--text); }
 dialog::backdrop { background: rgb(2 6 23 / .55); }
 dialog h2 { direction: ltr; text-align: center; font-size: 18px; margin-bottom: 10px; }
-.version { display: block; direction: ltr; text-align: left; color: var(--accent); font-size: 14px; padding: 13px 2px; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
+.version { display: flex; align-items: stretch; direction: ltr; border-bottom: 1px solid var(--line); }
+.version a { flex: 1; min-width: 0; text-align: left; color: var(--accent); font-size: 14px; padding: 13px 8px 13px 2px; text-decoration: none; overflow-wrap: anywhere; }
 dialog form { text-align: center; margin-top: 16px; }

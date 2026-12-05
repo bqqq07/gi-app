@@ -1,6 +1,6 @@
 const DATA_URL = 'https://raw.githubusercontent.com/bqqq818/gi-data-repo/main/gi_data.json';
 const FILES_URL = 'https://data.jsdelivr.com/v1/packages/gh/bqqq818/gipdf@main?structure=flat';
-const PDF_BASE = 'https://github.com/bqqq818/gipdf/blob/main/';
+const PDF_BASE = 'https://cdn.jsdelivr.net/gh/bqqq818/gipdf@main/'; // يرسل الملف كـ PDF فيفتح مباشرة
 
 const $ = id => document.getElementById(id);
 let all = [];
@@ -20,6 +20,37 @@ function pdfLink(name, cls) {
   a.target = '_blank';
   a.rel = 'noopener';
   return a;
+}
+
+const SHARE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M8 11H6v9h12v-9h-2"/></svg>';
+
+// قائمة المشاركة في الآيفون (واتساب وغيره)، ولو الجهاز ما يدعمها ننسخ الرابط
+async function share(item, name, btn) {
+  const url = pdfUrl(name);
+  const text = ['GI ' + item.number, item.title].filter(Boolean).join(' - ');
+  try {
+    if (navigator.share) await navigator.share({ title: text, text, url });
+    else {
+      await navigator.clipboard.writeText(url);
+      flash(btn, 'تم النسخ');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') flash(btn, 'تعذرت المشاركة');
+  }
+}
+
+function flash(btn, message) {
+  btn.dataset.msg = message;
+  setTimeout(() => delete btn.dataset.msg, 1500);
+}
+
+function shareButton(item, name) {
+  const b = el('button', 'share');
+  b.type = 'button';
+  b.innerHTML = SHARE_ICON;
+  b.setAttribute('aria-label', 'مشاركة GI ' + item.number);
+  b.onclick = () => share(item, name, b);
+  return b;
 }
 
 // يظلل الكلمات المطابقة داخل العنوان
@@ -52,7 +83,10 @@ function row(item, words) {
   if (meta) body.append(el('span', 'meta', meta));
   box.append(body);
   if (item.files.length) box.append(el('span', 'chev'));
-  li.append(box);
+  const line = el('div', 'line');
+  line.append(box);
+  if (main) line.append(shareButton(item, main));
+  li.append(line);
 
   if (item.files.length > 1) {
     const more = el('button', 'more', 'كل النسخ (' + item.files.length + ')');
@@ -66,9 +100,11 @@ function row(item, words) {
 function showVersions(item) {
   $('vTitle').textContent = item.number;
   $('vList').replaceChildren(...item.files.map(name => {
-    const a = pdfLink(name, 'version');
+    const line = el('div', 'version');
+    const a = pdfLink(name);
     a.textContent = name;
-    return a;
+    line.append(a, shareButton(item, name));
+    return line;
   }));
   $('versions').showModal();
 }
