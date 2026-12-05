@@ -1,34 +1,66 @@
-:root { --bg:#f2f2f7; --card:#fff; --text:#111; --muted:#6b6b70; --accent:#0a6cff; --line:#e0e0e5; color-scheme: light dark; }
+:root {
+  --bg:#f6f7f9; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e4e7ec;
+  --accent:#1d4ed8; --soft:#eef3ff; --mark:#fde68a; --brand:#12305c;
+  --shadow:0 1px 2px rgb(15 23 42 / .05), 0 8px 24px rgb(15 23 42 / .05);
+  color-scheme: light dark;
+}
 @media (prefers-color-scheme: dark) {
-  :root { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --muted:#9a9aa0; --accent:#4a9bff; --line:#2c2c2e; }
+  :root {
+    --bg:#0b0f17; --card:#141a25; --text:#e8ecf3; --muted:#8b96a9; --line:#232b3a;
+    --accent:#7aa7ff; --soft:#1a2540; --mark:#6b5416; --brand:#1d4379; --shadow:none;
+  }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-body { background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, system-ui, sans-serif; }
-header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: calc(env(safe-area-inset-top) + 12px) 16px 8px; border-bottom: 1px solid var(--line); }
-h1 { font-size: 28px; margin-bottom: 10px; text-align: center; }
-.searches { display: grid; gap: 8px; }
-input { width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px 14px; text-align: right; -webkit-appearance: none; appearance: none; }
-input:focus { outline: 2px solid var(--accent); border-color: transparent; }
-#status { color: var(--muted); font-size: 13px; padding-top: 8px; }
-main { padding: 12px 16px calc(env(safe-area-inset-bottom) + 60px); }
-ul { list-style: none; display: grid; gap: 8px; }
-li { content-visibility: auto; contain-intrinsic-size: auto 92px; min-width: 0; }
-.row { display: block; width: 100%; background: var(--card); border: 0; border-radius: 14px; padding: 12px 14px; color: inherit; font: inherit; text-align: right; text-decoration: none; }
-a.row:active, button.row:active { opacity: .6; }
-.nofile { opacity: .6; }
-.more { display: block; font: inherit; font-size: 13px; color: var(--accent); background: none; border: 0; padding: 6px 14px 0; }
-.top { display: flex; justify-content: space-between; align-items: center; }
-.num { font-weight: 700; color: var(--accent); direction: ltr; font-variant-numeric: tabular-nums; }
-.badge { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; }
-.title, .meta { direction: ltr; text-align: left; overflow-wrap: anywhere; }
-.title { margin-top: 4px; }
-.meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; direction: ltr; font-size: 13px; color: var(--muted); background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 calc(env(safe-area-inset-bottom) + 10px); }
-#retry, dialog button { font: inherit; color: #fff; background: var(--accent); border: 0; border-radius: 10px; padding: 10px 18px; }
-#retry { display: block; margin: 16px auto; }
+body { background: var(--bg); color: var(--text); font: 16px/1.45 -apple-system, system-ui, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+header, main { width: 100%; max-width: 640px; margin: 0 auto; }
+
+/* قبل البحث: واجهة هادئة في الوسط. بعد البحث: الشعار يختفي ومربعا البحث يثبتون فوق */
+header { padding: calc(env(safe-area-inset-top) + 13vh) 20px 0; }
+.brand { text-align: center; margin-bottom: 28px; }
+.logo { display: inline-grid; place-items: center; width: 68px; height: 68px; border-radius: 19px; background: var(--brand); color: #fff; font-size: 27px; font-weight: 700; letter-spacing: .5px; margin-bottom: 16px; }
+h1 { font-size: 23px; font-weight: 650; letter-spacing: -.3px; direction: ltr; }
+.brand p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+body.searching header { position: sticky; top: 0; z-index: 1; background: var(--bg); padding: calc(env(safe-area-inset-top) + 12px) 16px 0; }
+body.searching .brand { display: none; }
+
+.searches { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+.field { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+.field + .field { border-top: 1px solid var(--line); }
+.field:focus-within { background: var(--soft); }
+.field > span, .field > svg { flex: none; width: 18px; text-align: center; color: var(--muted); }
+.field > span { font-size: 19px; font-weight: 500; }
+.field > svg { height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.field:focus-within > span, .field:focus-within > svg { color: var(--accent); }
+input { flex: 1; min-width: 0; font: inherit; color: var(--text); background: none; border: 0; outline: 0; padding: 15px 0; text-align: right; -webkit-appearance: none; appearance: none; }
+input::placeholder { color: var(--muted); }
+
+#status { color: var(--muted); font-size: 12.5px; text-align: center; padding: 12px 4px 8px; min-height: 40px; }
+body.searching #status { text-align: right; }
+
+main { padding: 0 16px calc(env(safe-area-inset-bottom) + 64px); }
+ul { list-style: none; }
+ul:not(:empty) { background: var(--card); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+li { min-width: 0; content-visibility: auto; contain-intrinsic-size: auto 90px; }
+li + li { border-top: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: 0; padding: 14px 16px; color: inherit; font: inherit; text-decoration: none; direction: ltr; text-align: left; }
+a.row:active, button.row:active { background: var(--soft); }
+.body { flex: 1; min-width: 0; }
+.num { display: inline-block; background: var(--soft); color: var(--accent); border-radius: 6px; padding: 1px 8px; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: .3px; }
+.title { display: block; margin-top: 6px; font-size: 15px; font-weight: 550; overflow-wrap: anywhere; }
+.meta { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; }
+mark { background: var(--mark); color: inherit; border-radius: 2px; }
+.chev { flex: none; width: 8px; height: 8px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); opacity: .6; }
+.nofile .title { color: var(--muted); }
+.badge { font-size: 11px; color: var(--muted); margin-left: 8px; }
+.more { display: block; font: inherit; font-size: 12.5px; color: var(--accent); background: none; border: 0; padding: 0 16px 12px; margin-top: -4px; direction: rtl; margin-right: auto; }
+
+footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; direction: ltr; font-size: 12px; letter-spacing: 1.5px; color: var(--muted); background: var(--bg); padding: 12px 0 calc(env(safe-area-inset-bottom) + 12px); }
+
+#retry, dialog form button { font: inherit; font-weight: 600; color: #fff; background: var(--brand); border: 0; border-radius: 12px; padding: 11px 24px; }
+#retry { display: block; margin: 8px auto; }
 #retry[hidden] { display: none; }
-dialog { margin: auto; width: min(92vw, 420px); border: 0; border-radius: 16px; padding: 18px; background: var(--card); color: var(--text); }
-dialog::backdrop { background: rgb(0 0 0 / .45); }
-dialog h2 { direction: ltr; text-align: center; margin-bottom: 12px; }
-.version { display: block; direction: ltr; text-align: left; color: var(--accent); padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-dialog form { text-align: center; margin-top: 14px; }
+dialog { margin: auto; width: min(92vw, 420px); border: 1px solid var(--line); border-radius: 18px; padding: 20px; background: var(--card); color: var(--text); }
+dialog::backdrop { background: rgb(2 6 23 / .55); }
+dialog h2 { direction: ltr; text-align: center; font-size: 18px; margin-bottom: 10px; }
+.version { display: block; direction: ltr; text-align: left; color: var(--accent); font-size: 14px; padding: 13px 2px; border-bottom: 1px solid var(--line); text-decoration: none; overflow-wrap: anywhere; }
+dialog form { text-align: center; margin-top: 16px; }

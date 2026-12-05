@@ -22,7 +22,17 @@ function pdfLink(name, cls) {
   return a;
 }
 
-function row(item) {
+// يظلل الكلمات المطابقة داخل العنوان
+function highlight(text, words) {
+  const box = el('span', 'title');
+  if (!words.length) { box.textContent = text; return box; }
+  const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  text.split(new RegExp('(' + escaped.join('|') + ')', 'i'))
+    .forEach((part, i) => part && box.append(i % 2 ? el('mark', '', part) : part));
+  return box;
+}
+
+function row(item, words) {
   const li = el('li');
   // الضغط يفتح الملف الأساسي (رقمه.pdf) مباشرة، ولو ما فيه أساسي وفيه أكثر من ملف نعرض الاختيار
   const main = item.files.length === 1 || item.files[0] === item.number + '.pdf' ? item.files[0] : null;
@@ -34,12 +44,14 @@ function row(item) {
     box.onclick = () => showVersions(item);
   } else box = el('div', 'row nofile');
 
-  const top = el('div', 'top');
-  top.append(el('span', 'num', item.number));
-  if (!item.files.length) top.append(el('span', 'badge', 'بدون ملف'));
-  box.append(top, el('div', 'title', item.title || '—'));
+  const body = el('span', 'body');
+  body.append(el('span', 'num', item.number));
+  if (!item.files.length) body.append(el('span', 'badge', 'بدون ملف'));
+  body.append(highlight(item.title || '—', words));
   const meta = [item.org, item.date].filter(Boolean).join(' · ');
-  if (meta) box.append(el('div', 'meta', meta));
+  if (meta) body.append(el('span', 'meta', meta));
+  box.append(body);
+  if (item.files.length) box.append(el('span', 'chev'));
   li.append(box);
 
   if (item.files.length > 1) {
@@ -61,12 +73,23 @@ function showVersions(item) {
   $('versions').showModal();
 }
 
+let loading = true;
+let problem = '';
+
 function render() {
-  const found = GI.search(all, $('qNum').value, $('qName').value);
-  $('list').replaceChildren(...found.map(row));
-  $('status').textContent = !found.length ? 'لا توجد نتائج'
-    : found.length === all.length ? all.length + ' GI'
-    : found.length + ' من ' + all.length;
+  const num = $('qNum').value, name = $('qName').value;
+  // ما نعرض أي نتيجة إلا بعد ما يكتب المستخدم رقم أو حرف
+  const searching = /[\p{L}\p{N}]/u.test(num + name);
+  document.body.classList.toggle('searching', searching);
+  const found = searching ? GI.search(all, num, name) : [];
+  const words = name.toLowerCase().split(/\s+/).filter(Boolean);
+  $('list').replaceChildren(...found.map(item => row(item, words)));
+  const count = loading ? 'جاري التحميل…'
+    : !all.length ? ''
+    : !searching ? 'المتاح: ' + all.length
+    : !found.length ? 'لا توجد نتائج'
+    : 'النتائج: ' + found.length;
+  $('status').textContent = [count, problem].filter(Boolean).join(' — ');
 }
 
 async function getJson(url) {
@@ -77,23 +100,21 @@ async function getJson(url) {
 
 async function load() {
   $('retry').hidden = true;
-  $('status').textContent = 'جاري التحميل…';
-  const [data, files] = await Promise.allSettled([getJson(DATA_URL), getJson(FILES_URL)]);
-  if (data.status === 'rejected' && files.status === 'rejected') {
-    $('status').textContent = 'تعذر تحميل البيانات. تأكد من الإنترنت.';
-    $('retry').hidden = false;
-    return;
-  }
-  const records = data.status === 'fulfilled' ? data.value : [];
-  const names = files.status === 'fulfilled'
-    ? files.value.files.map(f => f.name.replace(/^\//, '')).filter(n => /\.pdf$/i.test(n))
-    : [];
-  all = GI.buildList(records, names);
+  loading = true;
+  problem = '';
   render();
-  if (data.status === 'rejected' || files.status === 'rejected') {
-    $('status').textContent += data.status === 'rejected' ? ' — تعذر تحميل الأسماء' : ' — تعذر تحميل قائمة الملفات';
-    $('retry').hidden = false;
-  }
+  const [data, files] = await Promise.allSettled([getJson(DATA_URL), getJson(FILES_URL)]);
+  loading = false;
+  const noData = data.status === 'rejected', noFiles = files.status === 'rejected';
+  const records = noData ? [] : data.value;
+  const names = noFiles ? []
+    : files.value.files.map(f => f.name.replace(/^\//, '')).filter(n => /\.pdf$/i.test(n));
+  all = GI.buildList(records, names);
+  problem = noData && noFiles ? 'تعذر تحميل البيانات. تأكد من الإنترنت.'
+    : noData ? 'تعذر تحميل الأسماء'
+    : noFiles ? 'تعذر تحميل قائمة الملفات' : '';
+  $('retry').hidden = !problem;
+  render();
 }
 
 $('qNum').addEventListener('input', render);

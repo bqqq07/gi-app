@@ -1,5 +1,5 @@
 // الشبكة أولاً، وإذا ما فيه إنترنت نرجع لآخر نسخة محفوظة (القائمة والبحث يشتغلون أوفلاين)
-const CACHE = 'gi-v1';
+const CACHE = 'gi-v2';
 const SHELL = ['./', 'index.html', 'style.css', 'data.js', 'app.js', 'manifest.webmanifest', 'icon-180.png',
   'https://raw.githubusercontent.com/bqqq818/gi-data-repo/main/gi_data.json',
   'https://data.jsdelivr.com/v1/packages/gh/bqqq818/gipdf@main?structure=flat'];
